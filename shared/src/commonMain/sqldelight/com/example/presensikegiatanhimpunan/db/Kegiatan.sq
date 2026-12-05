@@ -1,0 +1,22 @@
+CREATE TABLE KegiatanEntity (
+  id INTEGER NOT NULL PRIMARY KEY,
+  nama TEXT NOT NULL,
+  deskripsi TEXT,
+  lokasi TEXT NOT NULL,
+  tanggal TEXT NOT NULL,
+  status TEXT NOT NULL
+);
+
+semua:
+SELECT * FROM KegiatanEntity
+ORDER BY id DESC;
+
+byId:
+SELECT * FROM KegiatanEntity WHERE id = ?;
+
+simpan:
+INSERT OR REPLACE INTO KegiatanEntity
+VALUES (?, ?, ?, ?, ?, ?);
+
+hapusSemua:
+DELETE FROM KegiatanEntity;
