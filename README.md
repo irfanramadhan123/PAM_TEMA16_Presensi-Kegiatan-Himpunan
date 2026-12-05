@@ -41,6 +41,14 @@
 - `KartuKegiatan` menampilkan detail kegiatan dan `LabelStatusKegiatan` menampilkan status `Dijadwalkan`, `Berlangsung`, atau `Selesai`.
 - Build `:androidApp:assembleDebug` dan pengujian `SumberKegiatanPalsuTest` berhasil.
 
+## Riwayat Perubahan Minggu Ini (Modul 5)
+
+| Nama | File | Perubahan |
+| --- | --- | --- |
+| Jeremi Pison Efrat Sianturi (124140195) | `nav/Rute.kt`, `nav/Tab.kt`, `nav/PindahTab.kt`, `App.kt`, `gradle/libs.versions.toml` | Menambah Navigation Compose, lima rute bertipe, `NavHost`, dan menu bawah. |
+| Muhammad Arfa Raditya (124140015) | `ui/detail/DetailKegiatanViewModel.kt` | ViewModel detail yang memuat datanya sendiri dari `id`. |
+| Muhammad Irfan Ramadhan (124140159) | `ui/detail/LayarDetailKegiatan.kt`, `README.md` | Mengisi layar detail kegiatan dan dokumentasi modul 5. |
+
 ## Peta Navigasi (Modul 5)
 
 ```mermaid
@@ -57,3 +65,8 @@ flowchart TD
 
 - Rute bertipe ada di `nav/Rute.kt`; detail membawa `id` kegiatan, bukan objeknya.
 - Pindah tab memakai `pindahTab()` (`nav/PindahTab.kt`) dengan `popUpTo` + `saveState`, `launchSingleTop`, dan `restoreState`.
+- `DetailKegiatanViewModel` hanya menerima `id`, lalu mencari kegiatan di `sumber.daftar` dengan `map` + `stateIn`, jadi detail ikut berubah kalau datanya berubah.
+
+Layar detail kegiatan:
+
+![Detail kegiatan](SS_Detail_Kegiatan.png)
