@@ -70,3 +70,27 @@ flowchart TD
 Layar detail kegiatan:
 
 ![Detail kegiatan](SS_Detail_Kegiatan.png)
+
+## Riwayat Perubahan Minggu Ini (Modul 6)
+
+| Nama | File | Perubahan |
+| --- | --- | --- |
+| Jeremi Pison Efrat Sianturi (124140195) | `gradle/libs.versions.toml`, `shared/build.gradle.kts`, `AndroidManifest.xml` | Memasang Ktor 3.3.1 (OkHttp Android, Darwin iOS) dan izin `INTERNET`. |
+| Muhammad Arfa Raditya (124140015) | `data/KegiatanDto.kt`, `data/Jaringan.kt`, `data/KegiatanApi.kt`, `api/*` | DTO, `buatClient()`, API GET dan POST, dan mock API json-server di Render. |
+| Muhammad Irfan Ramadhan (124140159) | `data/Pesan.kt`, `data/SumberKegiatanJaringan.kt`, `ui/DaftarUiState.kt`, `ui/DaftarViewModel.kt`, `ui/DaftarScreen.kt`, `ui/form/*` | `pesanUntuk`, sumber jaringan, tiga keadaan layar daftar, form kirim ke server. |
+| Jeremi Pison Efrat Sianturi (124140195) | `ui/Daftar*.kt`, `data/KegiatanApi.kt`, `README.md` | Keadaan Kosong, alamat API, dan dokumentasi. |
+
+## REST API (Modul 6)
+
+Kami memakai mock API [json-server](https://github.com/typicode/json-server) (folder `api/`) yang di-deploy di Render:
+
+`<ALAMAT_RENDER>`
+
+| Metode | Endpoint | Fungsi |
+| --- | --- | --- |
+| GET | `/kegiatan` | Ambil semua kegiatan |
+| GET | `/kegiatan/{id}` | Ambil satu kegiatan |
+| POST | `/kegiatan` | Kirim kegiatan baru |
+
+- `BASE_URL` ada di `data/KegiatanApi.kt`.
+- Layar daftar punya keadaan Memuat, Berhasil, Kosong, dan Gagal (pesan dari `pesanUntuk` + tombol Coba lagi).

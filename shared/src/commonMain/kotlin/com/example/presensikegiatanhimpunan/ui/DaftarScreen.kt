@@ -20,6 +20,7 @@ fun DaftarScreen(vm: DaftarViewModel, onTambah: () -> Unit, onPilih: (Kegiatan) 
         when (val s = state) {
             DaftarUiState.Memuat -> CircularProgressIndicator()
             is DaftarUiState.Berhasil -> LayarUtama(s.kegiatan, onTambah, onPilih)
+            DaftarUiState.Kosong -> Text("Belum ada kegiatan.")
             is DaftarUiState.Gagal -> PesanGagal(s.pesan, vm::muat)
         }
     }
