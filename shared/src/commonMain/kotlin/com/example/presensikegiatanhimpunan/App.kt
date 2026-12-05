@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.presensikegiatanhimpunan.data.DriverFactory
 import com.example.presensikegiatanhimpunan.data.KegiatanApi
+import com.example.presensikegiatanhimpunan.data.PenyimpanDrafDb
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanJaringan
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanOffline
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanPalsu
@@ -89,7 +90,7 @@ fun App(driverFactory: DriverFactory) {
                 }
                 composable<RuteForm> {
                     FormKegiatanScreen(
-                        vm = viewModel { FormKegiatanViewModel(jaringan) },
+                        vm = viewModel { FormKegiatanViewModel(jaringan, PenyimpanDrafDb(db.drafQueries)) },
                         onKembali = { nav.popBackStack() }
                     )
                 }

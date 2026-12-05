@@ -1,0 +1,16 @@
+CREATE TABLE Draf (
+  id INTEGER NOT NULL PRIMARY KEY,
+  nama TEXT NOT NULL,
+  deskripsi TEXT NOT NULL,
+  lokasi TEXT NOT NULL,
+  tanggal TEXT NOT NULL
+);
+
+simpanDraf:
+INSERT OR REPLACE INTO Draf VALUES (1, ?, ?, ?, ?);
+
+ambilDraf:
+SELECT * FROM Draf WHERE id = 1;
+
+hapusDraf:
+DELETE FROM Draf;

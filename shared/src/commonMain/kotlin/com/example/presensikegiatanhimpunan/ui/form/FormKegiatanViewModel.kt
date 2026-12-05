@@ -2,20 +2,40 @@ package com.example.presensikegiatanhimpunan.ui.form
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.presensikegiatanhimpunan.data.PenyimpanDraf
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanJaringan
 import com.example.presensikegiatanhimpunan.data.pesanUntuk
 import com.example.presensikegiatanhimpunan.model.Kegiatan
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class FormKegiatanViewModel(private val sumber: SumberKegiatanJaringan) : ViewModel() {
+@OptIn(FlowPreview::class)
+class FormKegiatanViewModel(
+    private val sumber: SumberKegiatanJaringan,
+    private val draf: PenyimpanDraf
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FormKegiatanUiState())
     val uiState: StateFlow<FormKegiatanUiState> = _uiState.asStateFlow()
+
+    init {
+        draf.ambil()?.let { d ->
+            _uiState.update {
+                it.copy(nama = d.nama, deskripsi = d.deskripsi, lokasi = d.lokasi, tanggal = d.tanggal)
+            }
+        }
+        viewModelScope.launch {
+            _uiState.debounce(500).collect {
+                draf.simpan(it.nama, it.deskripsi, it.lokasi, it.tanggal)
+            }
+        }
+    }
 
     fun ubahNama(teks: String) =
         _uiState.update { it.copy(nama = teks.take(60), pesan = null) }
@@ -44,6 +64,7 @@ class FormKegiatanViewModel(private val sumber: SumberKegiatanJaringan) : ViewMo
                         tanggal = s.tanggal.trim()
                     )
                 )
+                draf.hapus()
                 FormKegiatanUiState(pesan = "Kegiatan terkirim")
             } catch (e: CancellationException) {
                 throw e

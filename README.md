@@ -94,3 +94,23 @@ Kami memakai mock API [json-server](https://github.com/typicode/json-server) (fo
 
 - `BASE_URL` ada di `data/KegiatanApi.kt`.
 - Layar daftar punya keadaan Memuat, Berhasil, Kosong, dan Gagal (pesan dari `pesanUntuk` + tombol Coba lagi).
+
+## Riwayat Perubahan Minggu Ini (Modul 7)
+
+| Nama | File | Perubahan |
+| --- | --- | --- |
+| Muhammad Irfan Ramadhan (124140159) | `sqldelight/.../Kegiatan.sq`, `build.gradle.kts`, `shared/build.gradle.kts` | Memasang SQLDelight dan tabel Kegiatan. |
+| Jeremi Pison Efrat Sianturi (124140195) | `data/DriverFactory*.kt`, `data/SumberKegiatanOffline.kt`, `ui/DaftarViewModel.kt`, `ui/DaftarScreen.kt` | Driver per platform, sumber offline-first (`pantauSemua`, `segarkan`), dan banner offline. |
+| Muhammad Arfa Raditya (124140015) | `sqldelight/.../Draf.sq`, `data/PenyimpanDraf.kt`, `ui/form/FormKegiatanViewModel.kt`, `App.kt`, `README.md` | Draf form tersimpan otomatis dan dokumentasi modul 7. |
+
+## Penyimpanan Lokal (Modul 7)
+
+Daftar kegiatan disimpan di database lokal (SQLDelight). Saat mode pesawat, aplikasi tetap
+menampilkan data terakhir dengan banner offline. Sejak modul ini, `DaftarUiState` diganti
+dengan daftar dari database ditambah banner offline.
+
+![Mode pesawat](SS_Mode_Pesawat.png)
+
+Isi form disimpan otomatis sebagai draf, jadi tidak hilang saat aplikasi ditutup.
+
+![Draf form](SS_Draf_Form.png)

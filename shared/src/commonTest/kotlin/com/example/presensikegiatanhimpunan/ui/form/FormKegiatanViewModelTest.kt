@@ -1,5 +1,6 @@
 package com.example.presensikegiatanhimpunan.ui.form
 
+import com.example.presensikegiatanhimpunan.data.DrafUji
 import com.example.presensikegiatanhimpunan.data.KegiatanApi
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanJaringan
 import io.ktor.client.HttpClient
@@ -69,7 +70,7 @@ class FormKegiatanViewModelTest {
 
     @Test
     fun bisaSimpanFalseSaatFormKosong() = runTest {
-        val vm = FormKegiatanViewModel(buatSumber())
+        val vm = FormKegiatanViewModel(buatSumber(), DrafUji())
 
         val state = vm.uiState.value
 
@@ -82,7 +83,7 @@ class FormKegiatanViewModelTest {
 
     @Test
     fun ubahNamaMemotongTeksKe60Karakter() = runTest {
-        val vm = FormKegiatanViewModel(buatSumber())
+        val vm = FormKegiatanViewModel(buatSumber(), DrafUji())
         val teksPanjang = "A".repeat(80)
 
         vm.ubahNama(teksPanjang)
@@ -93,7 +94,7 @@ class FormKegiatanViewModelTest {
 
     @Test
     fun simpanSaatTidakValidTidakMengirim() = runTest {
-        val vm = FormKegiatanViewModel(buatSumber())
+        val vm = FormKegiatanViewModel(buatSumber(), DrafUji())
 
         vm.simpan()
         advanceUntilIdle()
@@ -105,7 +106,7 @@ class FormKegiatanViewModelTest {
 
     @Test
     fun simpanValidMengirimDanMengosongkanForm() = runTest {
-        val vm = FormKegiatanViewModel(buatSumber())
+        val vm = FormKegiatanViewModel(buatSumber(), DrafUji())
         isiFormValid(vm)
         assertTrue(vm.uiState.value.bisaSimpan)
 
@@ -124,7 +125,7 @@ class FormKegiatanViewModelTest {
 
     @Test
     fun simpanDuaKaliBerturutTurutHanyaMengirimSatu() = runTest {
-        val vm = FormKegiatanViewModel(buatSumber())
+        val vm = FormKegiatanViewModel(buatSumber(), DrafUji())
         isiFormValid(vm)
 
         vm.simpan()
