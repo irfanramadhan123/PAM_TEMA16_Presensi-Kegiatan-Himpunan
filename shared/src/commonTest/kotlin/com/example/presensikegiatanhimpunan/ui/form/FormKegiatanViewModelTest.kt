@@ -1,6 +1,16 @@
 package com.example.presensikegiatanhimpunan.ui.form
 
-import com.example.presensikegiatanhimpunan.data.SumberKegiatanPalsu
+import com.example.presensikegiatanhimpunan.data.KegiatanApi
+import com.example.presensikegiatanhimpunan.data.SumberKegiatanJaringan
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -31,6 +41,25 @@ class FormKegiatanViewModelTest {
         Dispatchers.resetMain()
     }
 
+    // Server palsu: menghitung berapa kali POST dikirim.
+    private var jumlahKirim = 0
+
+    private fun buatSumber(): SumberKegiatanJaringan {
+        // Engine memakai dispatcher test supaya advanceUntilIdle ikut menunggu request.
+        val engine = MockEngine(MockEngineConfig().apply {
+            dispatcher = this@FormKegiatanViewModelTest.dispatcher
+            addHandler { req ->
+                if (req.method == HttpMethod.Post) jumlahKirim++
+                respond(
+                    """{"id":99,"nama":"Rapat Akbar","lokasi":"Aula ITERA","tanggal":"2026-11-20"}""",
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        })
+        val client = HttpClient(engine) { install(ContentNegotiation) { json() } }
+        return SumberKegiatanJaringan(KegiatanApi(client))
+    }
+
     private fun isiFormValid(vm: FormKegiatanViewModel) {
         vm.ubahNama("Rapat Akbar")
         vm.ubahDeskripsi("Rapat seluruh anggota")
@@ -40,7 +69,7 @@ class FormKegiatanViewModelTest {
 
     @Test
     fun bisaSimpanFalseSaatFormKosong() = runTest {
-        val vm = FormKegiatanViewModel(SumberKegiatanPalsu())
+        val vm = FormKegiatanViewModel(buatSumber())
 
         val state = vm.uiState.value
 
@@ -53,7 +82,7 @@ class FormKegiatanViewModelTest {
 
     @Test
     fun ubahNamaMemotongTeksKe60Karakter() = runTest {
-        val vm = FormKegiatanViewModel(SumberKegiatanPalsu())
+        val vm = FormKegiatanViewModel(buatSumber())
         val teksPanjang = "A".repeat(80)
 
         vm.ubahNama(teksPanjang)
@@ -63,51 +92,45 @@ class FormKegiatanViewModelTest {
     }
 
     @Test
-    fun simpanSaatTidakValidTidakMenambahDaftar() = runTest {
-        val sumber = SumberKegiatanPalsu()
-        val vm = FormKegiatanViewModel(sumber)
-        val jumlahAwal = sumber.daftar.value.size
+    fun simpanSaatTidakValidTidakMengirim() = runTest {
+        val vm = FormKegiatanViewModel(buatSumber())
 
         vm.simpan()
         advanceUntilIdle()
 
-        assertEquals(jumlahAwal, sumber.daftar.value.size)
+        assertEquals(0, jumlahKirim)
         assertFalse(vm.uiState.value.sedangMenyimpan)
         assertNull(vm.uiState.value.pesan)
     }
 
     @Test
-    fun simpanValidMenambahDaftarDanMengosongkanForm() = runTest {
-        val sumber = SumberKegiatanPalsu()
-        val vm = FormKegiatanViewModel(sumber)
-        val jumlahAwal = sumber.daftar.value.size
+    fun simpanValidMengirimDanMengosongkanForm() = runTest {
+        val vm = FormKegiatanViewModel(buatSumber())
         isiFormValid(vm)
         assertTrue(vm.uiState.value.bisaSimpan)
 
         vm.simpan()
         advanceUntilIdle()
 
-        assertEquals(jumlahAwal + 1, sumber.daftar.value.size)
+        assertEquals(1, jumlahKirim)
         val state = vm.uiState.value
         assertEquals("", state.nama)
         assertEquals("", state.deskripsi)
         assertEquals("", state.lokasi)
         assertEquals("", state.tanggal)
         assertFalse(state.sedangMenyimpan)
-        assertEquals("Kegiatan tersimpan", state.pesan)
+        assertEquals("Kegiatan terkirim", state.pesan)
     }
 
     @Test
-    fun simpanDuaKaliBerturutTurutHanyaMenambahSatu() = runTest {
-        val sumber = SumberKegiatanPalsu()
-        val vm = FormKegiatanViewModel(sumber)
-        val jumlahAwal = sumber.daftar.value.size
+    fun simpanDuaKaliBerturutTurutHanyaMengirimSatu() = runTest {
+        val vm = FormKegiatanViewModel(buatSumber())
         isiFormValid(vm)
 
         vm.simpan()
         vm.simpan()
         advanceUntilIdle()
 
-        assertEquals(jumlahAwal + 1, sumber.daftar.value.size)
+        assertEquals(1, jumlahKirim)
     }
 }

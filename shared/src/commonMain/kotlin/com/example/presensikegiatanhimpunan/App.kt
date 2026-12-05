@@ -20,7 +20,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.presensikegiatanhimpunan.data.KegiatanApi
+import com.example.presensikegiatanhimpunan.data.SumberKegiatanJaringan
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanPalsu
+import com.example.presensikegiatanhimpunan.data.buatClient
 import com.example.presensikegiatanhimpunan.nav.RuteAsisten
 import com.example.presensikegiatanhimpunan.nav.RuteBeranda
 import com.example.presensikegiatanhimpunan.nav.RuteDetail
@@ -28,7 +31,8 @@ import com.example.presensikegiatanhimpunan.nav.RuteForm
 import com.example.presensikegiatanhimpunan.nav.RuteProfil
 import com.example.presensikegiatanhimpunan.nav.TAB
 import com.example.presensikegiatanhimpunan.nav.pindahTab
-import com.example.presensikegiatanhimpunan.ui.LayarUtama
+import com.example.presensikegiatanhimpunan.ui.DaftarScreen
+import com.example.presensikegiatanhimpunan.ui.DaftarViewModel
 import com.example.presensikegiatanhimpunan.ui.asisten.LayarAsisten
 import com.example.presensikegiatanhimpunan.ui.detail.DetailKegiatanViewModel
 import com.example.presensikegiatanhimpunan.ui.detail.LayarDetailKegiatan
@@ -41,6 +45,7 @@ import com.example.presensikegiatanhimpunan.ui.profil.LayarProfil
 fun App() {
     MaterialTheme {
         val sumber = remember { SumberKegiatanPalsu() }
+        val jaringan = remember { SumberKegiatanJaringan(KegiatanApi(buatClient())) }
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
 
@@ -60,9 +65,8 @@ fun App() {
         ) { padding ->
             NavHost(nav, startDestination = RuteBeranda, modifier = Modifier.padding(padding)) {
                 composable<RuteBeranda> {
-                    val kegiatan by sumber.daftar.collectAsState()
-                    LayarUtama(
-                        kegiatan = kegiatan,
+                    DaftarScreen(
+                        vm = viewModel { DaftarViewModel(jaringan) },
                         onTambah = { nav.navigate(RuteForm) },
                         onPilih = { nav.navigate(RuteDetail(it.id)) }
                     )
@@ -81,7 +85,7 @@ fun App() {
                 }
                 composable<RuteForm> {
                     FormKegiatanScreen(
-                        vm = viewModel { FormKegiatanViewModel(sumber) },
+                        vm = viewModel { FormKegiatanViewModel(jaringan) },
                         onKembali = { nav.popBackStack() }
                     )
                 }
