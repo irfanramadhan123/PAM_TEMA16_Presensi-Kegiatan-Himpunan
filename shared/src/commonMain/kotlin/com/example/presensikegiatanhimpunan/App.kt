@@ -12,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
@@ -20,10 +19,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.presensikegiatanhimpunan.data.DriverFactory
 import com.example.presensikegiatanhimpunan.data.KegiatanApi
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanJaringan
+import com.example.presensikegiatanhimpunan.data.SumberKegiatanOffline
 import com.example.presensikegiatanhimpunan.data.SumberKegiatanPalsu
 import com.example.presensikegiatanhimpunan.data.buatClient
+import com.example.presensikegiatanhimpunan.db.PresensiDb
 import com.example.presensikegiatanhimpunan.nav.RuteAsisten
 import com.example.presensikegiatanhimpunan.nav.RuteBeranda
 import com.example.presensikegiatanhimpunan.nav.RuteDetail
@@ -41,11 +43,13 @@ import com.example.presensikegiatanhimpunan.ui.form.FormKegiatanViewModel
 import com.example.presensikegiatanhimpunan.ui.profil.LayarProfil
 
 @Composable
-@Preview
-fun App() {
+fun App(driverFactory: DriverFactory) {
     MaterialTheme {
         val sumber = remember { SumberKegiatanPalsu() }
-        val jaringan = remember { SumberKegiatanJaringan(KegiatanApi(buatClient())) }
+        val api = remember { KegiatanApi(buatClient()) }
+        val db = remember { PresensiDb(driverFactory.createDriver()) }
+        val offline = remember { SumberKegiatanOffline(db, api) }
+        val jaringan = remember { SumberKegiatanJaringan(api) }
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
 
@@ -66,7 +70,7 @@ fun App() {
             NavHost(nav, startDestination = RuteBeranda, modifier = Modifier.padding(padding)) {
                 composable<RuteBeranda> {
                     DaftarScreen(
-                        vm = viewModel { DaftarViewModel(jaringan) },
+                        vm = viewModel { DaftarViewModel(offline) },
                         onTambah = { nav.navigate(RuteForm) },
                         onPilih = { nav.navigate(RuteDetail(it.id)) }
                     )
