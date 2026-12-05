@@ -1,0 +1,7 @@
+{
+  "kegiatan": [
+    { "id": 1, "nama": "Rapat Akbar Himpunan", "deskripsi": "Rapat awal kepengurusan", "lokasi": "GKU 1 R201", "tanggal": "2026-12-10", "status": "Berlangsung" },
+    { "id": 2, "nama": "Seminar Teknologi", "deskripsi": null, "lokasi": "Gedung E Lt. 2", "tanggal": "2026-12-15", "status": "Dijadwalkan" },
+    { "id": 3, "nama": "Bakti Sosial", "deskripsi": "Bakti sosial bersama warga sekitar kampus", "lokasi": "Masjid At-Tanwir ITERA", "tanggal": "2026-11-20", "status": "Selesai" }
+  ]
+}
