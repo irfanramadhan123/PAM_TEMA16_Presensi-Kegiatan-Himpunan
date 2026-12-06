@@ -173,3 +173,74 @@ Saat ini form masih memakai `AsistenPalsu` (selalu menyarankan Rapat, Labtek 3, 
 Nanti diganti dengan asisten sungguhan yang memanggil model AI.
 
 ![Saran AI](SS_Saran_AI.png)
+
+## Riwayat Perubahan Minggu Ini (Modul 10)
+
+| Nama | File | Perubahan |
+| --- | --- | --- |
+| Muhammad Irfan Ramadhan (124140159) | `ui/form/FormKegiatanUiStateTest.kt` | Empat unit test aturan `bisaSimpan`. |
+| Jeremi Pison Efrat Sianturi (124140195) | `ui/form/FormKegiatanUiTest.kt`, `ui/DaftarUiTest.kt`, `ui/asisten/AsistenUiTest.kt`, `gradle/libs.versions.toml`, `shared/build.gradle.kts` | Tiga UI test dengan `runComposeUiTest` + Robolectric. |
+| Muhammad Arfa Raditya (124140015) | `di/ModulAplikasi.kt`, `App.kt`, `di/ModulAplikasiTest.kt`, `gradle/libs.versions.toml`, `shared/build.gradle.kts`, `README.md` | Memasang Koin 4.1.1, modul data dan ui, layar memakai `koinViewModel`, modul uji, dan dokumentasi. |
+
+## Testing dan DI (Modul 10)
+
+### Jumlah test
+
+Semua test lulus: **26 test, 0 gagal**.
+
+| Jenis | Kelas | Jumlah |
+| --- | --- | --- |
+| Unit test UiState | `FormKegiatanUiStateTest` | 4 |
+| Unit test ViewModel | `FormKegiatanViewModelTest` | 5 |
+| Unit test ViewModel | `AsistenViewModelTest` | 3 |
+| Unit test modul Koin | `ModulAplikasiTest` | 2 |
+| Unit test sumber data | `SumberKegiatanPalsuTest`, `SumberKegiatanPalsuDaftarTest`, `SumberKegiatanPalsuTambahTest` | 7 |
+| Unit test bawaan template | `SharedCommonTest`, `SharedLogicAndroidHostTest` | 2 |
+| UI test (`runComposeUiTest` + Robolectric) | `FormKegiatanUiTest`, `DaftarUiTest`, `AsistenUiTest` | 3 |
+
+Jadi ada 12 unit test untuk UiState dan ViewModel, 23 unit test seluruhnya, dan 3 UI test untuk layar form, daftar, dan saran AI.
+
+### Fake yang dipakai
+
+Semua test berjalan tanpa jaringan sungguhan dan tanpa kunci API. `DaftarUiTest` tidak butuh fake,
+cukup daftar `Kegiatan` yang ditulis langsung di test lalu diberikan ke `DaftarKegiatan`.
+
+| Fake | Menggantikan | Dipakai di |
+| --- | --- | --- |
+| `SumberKegiatanPalsu` | Data kegiatan dari server | Test sumber data, `ModulAplikasiTest` |
+| `DrafUji` | `PenyimpanDrafDb` (database SQLDelight) | `FormKegiatanViewModelTest`, `FormKegiatanUiTest`, `AsistenUiTest`, `ModulAplikasiTest` |
+| `AsistenPalsu` | Asisten AI sungguhan, selalu berhasil memberi saran | `AsistenViewModelTest`, `FormKegiatanUiTest` |
+| `AsistenGagal` | Asisten AI yang gagal (kuota habis, timeout, JSON rusak) | `AsistenViewModelTest`, `AsistenUiTest`, `ModulAplikasiTest` |
+| `MockEngine` (Ktor) | Server REST, membalas tanpa jaringan | `FormKegiatanViewModelTest`, `FormKegiatanUiTest`, `AsistenUiTest`, `ModulAplikasiTest` |
+
+### Dependency injection dengan Koin
+
+Sebelumnya `App.kt` merakit semua objek sendiri dengan `remember` (client, API, database, sumber data) lalu
+membuat ViewModel dengan `viewModel { ... }`. Sekarang perakitan dipindahkan ke `di/ModulAplikasi.kt`:
+
+- `dataModule` berisi `single` untuk `HttpClient`, `KegiatanApi`, `PresensiDb`, ketiga sumber data,
+  `PenyimpanDraf`, dan `AsistenKegiatan`.
+- `uiModule` berisi `viewModel` untuk `DaftarViewModel`, `FormKegiatanViewModel`, `AsistenViewModel`,
+  dan `DetailKegiatanViewModel` (menerima `id` dari rute lewat `parametersOf(id)`).
+- `DriverFactory` berbeda di Android dan iOS, jadi didaftarkan dari `App` lewat
+  `modules(module { single { driverFactory } }, dataModule, uiModule)`.
+
+| Kata | Artinya di proyek ini |
+| --- | --- |
+| `single { }` | Satu objek untuk seluruh aplikasi. Semua layar berbagi client, database, dan sumber data yang sama, jadi data yang ditulis satu layar terlihat di layar lain. |
+| `viewModel { }` | ViewModel yang ikut umur layar. Dibuat saat layar dibuka, bertahan saat layar diputar, dan dibuang saat layar ditutup. |
+
+Isi layar tidak berubah. Yang berubah hanya cara memperoleh ViewModel: `koinViewModel()` di `App.kt`.
+
+`ModulAplikasiTest` memakai `uiModule` yang sama dengan aplikasi, sedangkan `dataModule` diganti `modulUji`
+yang berisi fake. Kalau ada definisi yang lupa didaftarkan, `get()` gagal di test ini, bukan saat aplikasi dibuka.
+
+### Menjalankan test
+
+```bash
+./gradlew :shared:testAndroidHostTest
+```
+
+Di Windows pakai `gradlew.bat :shared:testAndroidHostTest`. Laporan HTML ada di
+`shared/build/reports/tests/testAndroidHostTest/index.html`. Saat pertama kali dijalankan, Robolectric
+mengunduh berkas Android sehingga lebih lama; kalau gagal karena unduhan, jalankan sekali lagi.
