@@ -10,6 +10,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,14 +26,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import com.example.presensikegiatanhimpunan.ui.asisten.AsistenUiState
+import com.example.presensikegiatanhimpunan.ui.asisten.AsistenViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormKegiatanScreen(
     vm: FormKegiatanViewModel,
+    asisten: AsistenViewModel,
     onKembali: () -> Unit
 ) {
     val state by vm.uiState.collectAsState()
+    val saranAi by asisten.ui.collectAsState()
 
     Scaffold(
         topBar = {
@@ -63,6 +70,18 @@ fun FormKegiatanScreen(
         ) {
             KolomTeks("Nama", state.nama, vm::ubahNama)
             KolomTeks("Deskripsi", state.deskripsi, vm::ubahDeskripsi, singleLine = false)
+            OutlinedButton(onClick = { asisten.minta(state.deskripsi) }) { Text("Minta saran AI") }
+            when (val s = saranAi) {
+                AsistenUiState.Kosong -> {}
+                AsistenUiState.Memuat -> CircularProgressIndicator(Modifier.size(24.dp))
+                is AsistenUiState.Saran -> {
+                    Text("Jenis: ${s.saran.jenis}, Status: ${s.saran.status}")
+                    LaunchedEffect(s.saran) {
+                        if (state.lokasi.isBlank() && s.saran.lokasi != "Tidak disebut") vm.ubahLokasi(s.saran.lokasi)
+                    }
+                }
+                is AsistenUiState.Gagal -> Text(s.pesan, color = MaterialTheme.colorScheme.error)
+            }
             KolomTeks("Lokasi", state.lokasi, vm::ubahLokasi)
             KolomTeks("Tanggal (YYYY-MM-DD)", state.tanggal, vm::ubahTanggal)
 

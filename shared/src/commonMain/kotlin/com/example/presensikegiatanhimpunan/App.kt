@@ -37,6 +37,8 @@ import com.example.presensikegiatanhimpunan.nav.pindahTab
 import com.example.presensikegiatanhimpunan.ui.DaftarScreen
 import com.example.presensikegiatanhimpunan.ui.DaftarViewModel
 import com.example.presensikegiatanhimpunan.ui.asisten.LayarAsisten
+import com.example.presensikegiatanhimpunan.ui.asisten.AsistenViewModel
+import com.example.presensikegiatanhimpunan.ai.AsistenPalsu
 import com.example.presensikegiatanhimpunan.ui.detail.DetailKegiatanViewModel
 import com.example.presensikegiatanhimpunan.ui.detail.LayarDetailKegiatan
 import com.example.presensikegiatanhimpunan.ui.form.FormKegiatanScreen
@@ -91,6 +93,7 @@ fun App(driverFactory: DriverFactory) {
                 composable<RuteForm> {
                     FormKegiatanScreen(
                         vm = viewModel { FormKegiatanViewModel(jaringan, PenyimpanDrafDb(db.drafQueries)) },
+                        asisten = viewModel { AsistenViewModel(AsistenPalsu()) },
                         onKembali = { nav.popBackStack() }
                     )
                 }

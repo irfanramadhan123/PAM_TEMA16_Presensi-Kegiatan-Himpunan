@@ -145,3 +145,31 @@ Izin ditolak:
 ![Izin ditolak](klip_izin_ditolak.gif)
 
 Versi iOS belum diuji karena kelompok tidak punya Mac. Build `:androidApp:assembleDebug` berhasil.
+
+## Riwayat Perubahan Minggu Ini (Modul 9)
+
+| Nama | File | Perubahan |
+| --- | --- | --- |
+| Muhammad Irfan Ramadhan (124140159) | `ai/Prompt.kt`, `ai/Pilihan.kt`, `ai/AsistenKegiatan.kt` | Prompt versi 1, daftar pilihan jenis/lokasi/status, interface asisten dan `AsistenPalsu`. |
+| Muhammad Arfa Raditya (124140015) | `ui/asisten/AsistenViewModel.kt` dan tesnya | `AsistenUiState` (Kosong, Memuat, Saran, Gagal) dan `minta(isi)`. |
+| Jeremi Pison Efrat Sianturi (124140195) | `ui/form/FormKegiatanScreen.kt`, `App.kt`, `README.md` | Tombol Minta saran AI di form, isi lokasi otomatis, dan dokumentasi. |
+
+## Fitur AI (Modul 9)
+
+Asisten membaca deskripsi kegiatan yang sedang diisi, lalu menyarankan **jenis**, **lokasi**, dan **status**.
+Tombol "Minta saran AI" ada di bawah kolom Deskripsi. Kalau kolom lokasi masih kosong dan saran lokasinya
+bukan "Tidak disebut", lokasi diisi otomatis. Form tetap bisa diisi manual; AI hanya membantu.
+
+Susunan prompt versi 1 (`ai/Prompt.kt`, pilihan di `ai/Pilihan.kt`):
+
+| Bagian | Isi |
+| --- | --- |
+| Peran | Membantu pengurus himpunan mahasiswa ITERA mencatat kegiatan |
+| Konteks | Daftar `JENIS`, `LOKASI`, `STATUS`; pilih "Tidak disebut" bila lokasi tidak ditulis |
+| Format | Jawab hanya dengan JSON sesuai skema |
+| Contoh | "rapat pengurus besok sore di Labtek 3" → jenis Rapat, lokasi Labtek 3, status Dijadwalkan |
+
+Saat ini form masih memakai `AsistenPalsu` (selalu menyarankan Rapat, Labtek 3, Dijadwalkan setelah 1 detik).
+Nanti diganti dengan asisten sungguhan yang memanggil model AI.
+
+![Saran AI](SS_Saran_AI.png)
