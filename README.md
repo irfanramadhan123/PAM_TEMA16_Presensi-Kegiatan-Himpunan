@@ -114,3 +114,34 @@ dengan daftar dari database ditambah banner offline.
 Isi form disimpan otomatis sebagai draf, jadi tidak hilang saat aplikasi ditutup.
 
 ![Draf form](SS_Draf_Form.png)
+
+## Riwayat Perubahan Minggu Ini (Modul 8)
+
+| Nama | File | Perubahan |
+| --- | --- | --- |
+| Muhammad Arfa Raditya (124140015) | `platform/AmbilFoto.kt`, `platform/AmbilFotoPalsu.kt` | `expect fun rememberAmbilFoto` dan versi palsu dengan foto contoh tetap. |
+| Muhammad Irfan Ramadhan (124140159) | `AmbilFoto.android.kt`, `AndroidManifest.xml`, `shared/build.gradle.kts` | Actual Android (`TakePicturePreview`) dan izin CAMERA. |
+| Jeremi Pison Efrat Sianturi (124140195) | `AmbilFoto.ios.kt`, `Info.plist`, `platform/BukaPengaturan*.kt`, `ui/detail/LayarDetailKegiatan.kt`, `README.md` | Actual iOS (`UIImagePickerController`), jalur saat izin ditolak dengan tombol Buka Pengaturan, tombol di layar detail, dan dokumentasi. |
+
+## Fitur Platform: Kamera (Modul 8)
+
+Foto dipakai sebagai bukti kehadiran. Kebutuhannya ditulis di `commonMain` sebagai
+`expect fun rememberAmbilFoto`, caranya ditulis di `androidMain` dan `iosMain`.
+Hasilnya `ByteArray` supaya bisa dipakai di semua platform.
+
+| | Kamera |
+| --- | --- |
+| Diminta saat | Ketuk Ambil foto bukti kehadiran |
+| Kalau ditolak | Presensi tetap bisa dikirim tanpa foto, muncul tombol Buka Pengaturan |
+| Di desktop | Tidak ada target desktop (seharusnya memilih berkas foto) |
+| Versi palsu | Foto contoh tetap (`FOTO_CONTOH`) |
+
+Izin diberikan:
+
+![Izin diberikan](klip_izin_diberikan.gif)
+
+Izin ditolak:
+
+![Izin ditolak](klip_izin_ditolak.gif)
+
+Versi iOS belum diuji karena kelompok tidak punya Mac. Build `:androidApp:assembleDebug` berhasil.
